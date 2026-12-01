@@ -141,29 +141,7 @@ there would overstate precision.
 | `03_LL37_alone` | 87.80 | 0.464 | 75.4-87.8 (12.4) | 3 |
 | `04_BMP2k_alone` | 63.00 | 0.047 | 59.7-63.0 (3.3) | ~2100 |
 | `08_C4_alone` | 35.30 | 0.121 | 33.0-35.3 (2.3) | 2 |
-
-### 01_NT_alone
-
-Folds with high confidence, consistent with the deposited NMR structure. The
-first seven residues (`GSGNSHT`) are the only disordered stretch at that end,
-rising from pLDDT 31.8 at G1 to 86.3 by W10; excluding the first five residues
-raises the mean to 88.10. This is consistent with the leading `GS` being a
-cloning scar rather than native sequence, and partially closes that open item.
-
-### 02_CT_alone
-
-Scores comparably to NT despite being modelled as a
-cd ~/osteoloom-fold-validation && cat >> DESIGN_NOTES.md << 'EOF'
-
-## Results
-
-| Construct | pLDDT (rank 1) | pTM | Model spread | MSA depth |
-|---|---|---|---|---|
-| `01_NT_alone` | 86.34 | 0.807 | 84.0-86.4 (2.4) | 404 |
-| `02_CT_alone` | 85.70 | 0.751 | 83.0-85.7 (2.7) | 394 |
-| `03_LL37_alone` | 87.80 | 0.464 | 75.4-87.8 (12.4) | 3 |
-| `04_BMP2k_alone` | 63.00 | 0.047 | 59.7-63.0 (3.3) | ~2100 |
-| `08_C4_alone` | 35.30 | 0.121 | 33.0-35.3 (2.3) | 2 |
+| `05_NT_junction` | 67.58 | 0.542 | see per-segment below | 412 |
 
 ### 01_NT_alone
 
@@ -275,3 +253,52 @@ single-chain prediction in the absence of assembly.
 This result supports the decision recorded above not to fold the full-length
 986-residue construct: roughly 570 of those residues are repeat core, and this
 is what that region predicts as.
+
+### 05_NT_junction
+
+222 residues: NT + (GGGGS)x3 + 2x C module. 20 models across 4 seeds,
+`max_seq=412`. Whole-chain pLDDT 67.58 (rank_001), pTM 0.542.
+
+The whole-chain figure is not interpretable for this construct. It averages a
+folded domain and a disordered tail into a single number that describes no
+physical state. The same applies to pTM: a chain in which 85 residues have no
+fixed position relative to the rest has no global topology, so a low pTM is the
+expected and correct output, not a prediction failure. Per-segment means are
+the only meaningful summary.
+
+| Segment | Residues | Mean pLDDT (20 models) |
+|---|---|---|
+| `nt_domain` | 1-137 | 83.30 +/- 2.40 |
+| `linker_1` | 138-152 | 37.13 +/- 2.69 |
+| `c_module_1` | 153-187 | 36.60 +/- 2.60 |
+| `c_module_2` | 188-222 | 41.67 +/- 2.96 |
+
+**The fusion does not perturb the folded domain.** Against `01_NT_alone`
+(84.91 +/- 0.95, n=5 models), the NT segment loses 1.61 points on the mean and
+1.25 points on the top-ranked model. MSA depth is matched (412 vs 404), and the
+coverage plot confirms roughly 400 aligned sequences across residues 1-137
+rather than only in the headline figure, so the comparison is not confounded by
+alignment depth. The transition from 85 to 38 occurs across the 15-residue
+linker: a boundary, not a gradient. The linker itself, a designed (GGGGS)x3
+flexible element, returns 37.13 -- the method gives the known-correct answer on
+the one segment whose behaviour was specified in advance.
+
+**Internal control on MSA depth.** Coverage falls to roughly 185 sequences after
+residue 137 and to zero after residue 177. `c_module_1` and `c_module_2` are the
+identical 35-residue eADF4 C module, predicted in the same chain, by the same
+model, under the same recycle count; the only variable between them is that one
+sits under roughly 185 aligned homologs and the other under none. The
+zero-coverage module scores 5.07 points *higher* (paired across models, SD 1.74,
+no reversal in 20 of 20). Terminal position normally depresses pLDDT rather than
+raising it, so that bias works against the observed direction. Low confidence
+over the repeat core therefore reflects intrinsic disorder rather than absent
+evolutionary data, consistent with spidroin repeats being disordered in
+solution. This is a cleaner control than the `03_LL37_alone` comparison used for
+`08_C4_alone`, because it carries no cross-run confound.
+
+Caveats. The 20 models are 5 architectures x 4 seeds, not 20 independent
+samples; the defensible replication unit is closer to n=5. `01_NT_alone` was run
+at a single seed (5 models), so the baseline comparison is unmatched pending a
+re-run at `num_seeds=4`. Both comparisons (best-vs-best and mean-vs-mean) agree
+on a 1.3-1.6 point drop, which is why the conclusion is reported despite the
+mismatch.

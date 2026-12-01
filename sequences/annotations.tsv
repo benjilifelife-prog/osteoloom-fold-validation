@@ -1,1 +1,5 @@
 segment	start	end	source
+nt_domain	1	137	PDB 3LR2
+linker_1	138	152	(GGGGS)x3
+c_module_1	153	187	eADF4 C module
+c_module_2	188	222	eADF4 C module
